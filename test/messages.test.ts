@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRoundMessages, CARD_PRIMARY_COLOR } from "../src/messages";
+import { buildRoundMessages, CARD_PRIMARY_COLOR, HELP_TEXT } from "../src/messages";
 
 function relativeLuminance(hex: string): number {
   const channels = hex
@@ -36,5 +36,13 @@ describe("buildRoundMessages", () => {
 
   it("主要綠色與白色文字符合 WCAG AA 對比", () => {
     expect(contrastRatio(CARD_PRIMARY_COLOR, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("HELP_TEXT", () => {
+  it("清楚區分 @All 主提醒與活動統計名單", () => {
+    expect(HELP_TEXT).toContain("參加：加入活動統計名單");
+    expect(HELP_TEXT).toContain("主提醒會 @All");
+    expect(HELP_TEXT).toContain("參加名單只用於建立回合與完成統計");
   });
 });

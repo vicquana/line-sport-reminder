@@ -1,5 +1,6 @@
 import { LineClient, verifyLineSignature } from "./line";
 import { Repository } from "./repository";
+import { SafetyCheckins } from "./safety";
 import { BotService } from "./service";
 import type { WebhookPayload } from "./types";
 
@@ -16,6 +17,15 @@ function createService(env: AppEnv): BotService {
     activeStart: env.DEFAULT_ACTIVE_START,
     activeEnd: env.DEFAULT_ACTIVE_END,
   });
+}
+
+function createSafetyCheckins(env: AppEnv): SafetyCheckins {
+  return new SafetyCheckins(
+    env.DB,
+    new LineClient(env.LINE_CHANNEL_ACCESS_TOKEN),
+    env.SAFETY_TIMEZONE,
+    env.SAFETY_SEND_TIME,
+  );
 }
 
 function isWebhookPayload(value: unknown): value is WebhookPayload {
@@ -48,8 +58,13 @@ async function handleWebhook(request: Request, env: AppEnv): Promise<Response> {
   }
 
   const service = createService(env);
+  const safety = createSafetyCheckins(env);
   for (const event of parsed.events) {
-    await service.handleEvent(event);
+    if (event.source.type === "user") {
+      await safety.handleEvent(event);
+    } else {
+      await service.handleEvent(event);
+    }
   }
 
   return Response.json({ ok: true });
@@ -85,6 +100,9 @@ export default {
   async scheduled(controller, env): Promise<void> {
     const scheduledAt = controller.scheduledTime || Date.now();
     console.log(JSON.stringify({ event: "scheduler_started", scheduledAt }));
-    await createService(env).runScheduler(scheduledAt);
+    await Promise.all([
+      createService(env).runScheduler(scheduledAt),
+      createSafetyCheckins(env).runScheduler(scheduledAt),
+    ]);
   },
 } satisfies ExportedHandler<AppEnv>;

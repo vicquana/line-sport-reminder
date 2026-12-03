@@ -54,7 +54,7 @@ export class BotService {
         case "join":
           await this.replyText(
             event.replyToken,
-            "👋 活動提醒 Bot 已加入！\n\n請輸入「參加」加入提醒名單。第一位輸入「開始提醒」的人會成為本群管理者。\n\n" +
+            "👋 活動提醒 Bot 已加入！\n\n請輸入「參加」加入活動統計名單。第一位輸入「開始提醒」的人會成為本群管理者。\n\n" +
               HELP_TEXT,
           );
           break;
@@ -62,7 +62,10 @@ export class BotService {
           await this.repository.disableGroup(groupId, now);
           break;
         case "memberJoined":
-          await this.replyText(event.replyToken, "歡迎加入！想收到活動提醒，請輸入「參加」。");
+          await this.replyText(
+            event.replyToken,
+            "歡迎加入！若要納入活動統計，請輸入「參加」。主提醒會 @All。",
+          );
           break;
         case "memberLeft": {
           const userIds =
@@ -140,11 +143,17 @@ export class BotService {
     switch (command) {
       case "join":
         await this.registerParticipant(groupId, userId, now);
-        await this.replyText(event.replyToken, "✅ 已加入提醒名單！下一輪開始時會一起提醒你。");
+        await this.replyText(
+          event.replyToken,
+          "✅ 已加入活動統計名單！\n主提醒會 @All；名單用於建立回合與完成統計。",
+        );
         break;
       case "leave":
         await this.repository.deactivateParticipant(groupId, userId, now);
-        await this.replyText(event.replyToken, "已退出提醒名單。之後輸入「參加」即可重新加入。");
+        await this.replyText(
+          event.replyToken,
+          "已退出活動統計名單。\n主提醒仍會 @All；之後輸入「參加」即可重新加入統計。",
+        );
         break;
       case "done":
       case "skip":
@@ -277,7 +286,10 @@ export class BotService {
 
     const created = await this.createRound(group, now);
     if (created === "no-participants") {
-      await this.replyText(event.replyToken, "目前還沒有參加者，請先請成員輸入「參加」。");
+      await this.replyText(
+        event.replyToken,
+        "目前還沒有人加入活動統計，請先請成員輸入「參加」。",
+      );
     } else if (created === "already-open") {
       await this.replyText(event.replyToken, "目前已有進行中的活動回合。");
     }

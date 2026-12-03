@@ -7,6 +7,7 @@
     "cf-typegen": "wrangler types --include-runtime=false",
     "check": "pnpm run cf-typegen && tsc --noEmit && vitest run",
     "deploy:dry": "wrangler deploy --dry-run",
+    "deploy": "wrangler d1 migrations apply line-sport-reminder-db --remote && wrangler deploy",
     "dev": "wrangler dev --test-scheduled",
     "test": "vitest run"
   },

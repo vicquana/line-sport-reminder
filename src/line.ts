@@ -90,10 +90,17 @@ export class LineClient {
   }
 
   async getGroupMemberProfile(groupId: string, userId: string): Promise<LineProfile | null> {
-    const response = await fetch(
-      `${LINE_API_BASE}/v2/bot/group/${encodeURIComponent(groupId)}/member/${encodeURIComponent(userId)}`,
-      { headers: this.headers() },
+    return this.getProfileAt(
+      `/v2/bot/group/${encodeURIComponent(groupId)}/member/${encodeURIComponent(userId)}`,
     );
+  }
+
+  async getUserProfile(userId: string): Promise<LineProfile | null> {
+    return this.getProfileAt(`/v2/bot/profile/${encodeURIComponent(userId)}`);
+  }
+
+  private async getProfileAt(path: string): Promise<LineProfile | null> {
+    const response = await fetch(`${LINE_API_BASE}${path}`, { headers: this.headers() });
     if (!response.ok) return null;
     const value: unknown = await response.json();
     if (typeof value !== "object" || value === null) return null;

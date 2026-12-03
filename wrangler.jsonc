@@ -9,7 +9,9 @@
 	"vars": {
 		"DEFAULT_TIMEZONE": "Asia/Taipei",
 		"DEFAULT_ACTIVE_START": "09:00",
-		"DEFAULT_ACTIVE_END": "18:00"
+		"DEFAULT_ACTIVE_END": "18:00",
+		"SAFETY_TIMEZONE": "Asia/Taipei",
+		"SAFETY_SEND_TIME": "09:00"
 	},
 	"d1_databases": [
 		{

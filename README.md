@@ -45,6 +45,13 @@
 - 三次 push 都失敗時會關閉未送達回合，將下一次排程改為約 5 分鐘後重試，不會再等完整 45 分鐘。
 - LINE Channel Secret 與 Access Token 使用 Cloudflare Secrets，不寫入原始碼。
 
+## 每日平安私訊
+
+- 加「大家動起來」為 LINE 好友後會自動納入。上線前已加好友的人，可以私訊任意內容一次，讓 Bot 取得成員 ID。收到封鎖事件後會暫停，解除封鎖後恢復。
+- 從下一個台灣時間早上 09:00 開始，Bot 會私訊「早安，請回報平安」。點 **OK** 後記錄當天回覆。若推送失敗，後續排程會在當天重試。
+- 發送時區及時間可在 `wrangler.jsonc` 的 `SAFETY_TIMEZONE` 和 `SAFETY_SEND_TIME` 統一設定。查詢當天的回報可在 Cloudflare D1 控制台查看 `safety_checkins`。有 `confirmed_at` 的紀錄代表已回報。
+- 執行 `pnpm run deploy` 會先套用 D1 migration，接著部署 Worker。
+
 ## 群組指令
 
 | 指令 | 可使用者 | 用途 |

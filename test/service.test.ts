@@ -39,6 +39,43 @@ describe("固定提醒設定", () => {
 });
 
 describe("BotService 修正情境", () => {
+  it("加入時說明 @All 與統計名單的差異", async () => {
+    const reply = vi.fn().mockResolvedValue(undefined);
+    const repository = {
+      rememberWebhookEvent: vi.fn().mockResolvedValue(true),
+      ensureGroup: vi.fn().mockResolvedValue(undefined),
+      upsertParticipant: vi.fn().mockResolvedValue(undefined),
+    } as unknown as Repository;
+    const line = {
+      getGroupMemberProfile: vi.fn().mockResolvedValue({
+        displayName: "測試成員",
+        userId: "U123",
+      }),
+      reply,
+    } as unknown as LineClient;
+    const service = new BotService(repository, line, {
+      timezone: "Asia/Taipei",
+      activeStart: "09:00",
+      activeEnd: "18:00",
+    });
+    const event: LineEvent = {
+      type: "message",
+      timestamp: 0,
+      webhookEventId: "event-join",
+      replyToken: "reply-join",
+      source: { type: "group", groupId: "C123", userId: "U123" },
+      message: { id: "message-join", type: "text", text: "參加" },
+    };
+
+    await service.handleEvent(event);
+
+    expect(reply).toHaveBeenCalledWith("reply-join", [
+      expect.objectContaining({
+        text: expect.stringMatching(/活動統計名單.*主提醒會 @All/s),
+      }),
+    ]);
+  });
+
   it("管理者離群時停用參加者並釋放管理權", async () => {
     const deactivateParticipants = vi.fn().mockResolvedValue(undefined);
     const releaseAdminIfLeft = vi.fn().mockResolvedValue(true);
